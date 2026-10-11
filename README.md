@@ -1,18 +1,19 @@
 # FireSpec
 
-**Hyperspectral wildfire analysis for Planet Tanager-1 imagery | burn severity mapping and live
-fuel moisture estimation for the 2025 LA wildfires.**
+**Hyperspectral wildfire analysis for Planet Tanager-1 imagery | burn severity mapping and
+relative canopy water-content mapping for the 2025 LA wildfires.**
 
 [![Python](https://img.shields.io/badge/python-3.10%2B-blue)](https://www.python.org/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
-[![Tests](https://img.shields.io/badge/tests-972%20passing-brightgreen)](tests/)
+[![Tests](https://img.shields.io/badge/tests-1122%20passing-brightgreen)](tests/)
 
 FireSpec is an open-source Python toolkit built for the [Planet Tanager Open Data
 Competition](#competition). It turns Tanager-1's 426-band hyperspectral imagery (380–2500 nm,
-30 m GSD) into wildfire products: MESMA-based burn severity (BARC), spectral water-content
-mapping from resolved absorption features, multi-temporal recovery trajectories, and
-cross-sensor comparisons against EMIT, PRISMA, and Sentinel-2 using the 2025 LA wildfires
-as the case study.
+30 m GSD) into wildfire products: sub-pixel char-fraction maps from MESMA unmixing against a
+USGS spectral library, relative water-content indices from resolved absorption features (not
+a calibrated live-fuel-moisture product), two-date recovery comparisons, and cross-sensor
+comparisons against simulated EMIT, PRISMA, and Sentinel-2 band sets, using the 2025 LA
+wildfires as the case study.
 
 ---
 
@@ -24,34 +25,50 @@ as the case study.
 
 | Product | Metric | Value |
 | --- | --- | --- |
-| Burn severity (RF classifier vs BAER SBS) | ground truth | **BAER Soil Burn Severity** (Hughes fire) |
-| DINS cross-check (dNBR vs structure damage) | F1 (any damage) / Spearman rho | **0.774** / **0.358** |
-| MESMA char fraction R² — EMIT (285 bands) | R² vs. native Tanager-1 | **0.991** |
-| MESMA char fraction R² — PRISMA (239 bands) | R² vs. native Tanager-1 | **0.957** |
-| MESMA char fraction R² — Sentinel-2 (10 bands) | R² vs. native Tanager-1 | **0.361** |
+| MESMA char fraction vs official Palisades perimeter | median inside / outside; AUC | **0.389** / **0.000**; **0.795** |
+| dNBR vs official Palisades perimeter | median inside / outside; AUC | **0.588** / **0.060**; **0.970** |
+| Char fraction vs CAL FIRE DINS structure damage | AUC (destroyed vs no damage) | **0.530** (near chance) |
+| dNBR vs CAL FIRE DINS structure damage | AUC (destroyed vs no damage) | **0.721** |
+| Char-fraction perimeter AUC — Tanager-1 / EMIT / PRISMA / Sentinel-2 bands | AUC vs official perimeter | **0.795** / **0.795** / **0.793** / **0.807** |
+| Absorption-feature depth — EMIT / PRISMA / Sentinel-2 bands | mean R² vs. native Tanager-1 | **0.965** / **0.904** / **−0.623** |
+| Broadband NBR, NDVI — EMIT / PRISMA / Sentinel-2 bands | mean R² vs. native Tanager-1 | **0.999** / **0.995** / **0.996** |
+
+> **Reading the table.** The char-fraction endmembers come from the USGS splib07a library and
+> are built with no image content, so the perimeter and DINS comparisons are out of sample
+> against references outside the imagery. Char fraction complements dNBR rather than replacing
+> it: dNBR separates the perimeter better (AUC 0.970), char fraction says what the burned
+> surface is made of. Neither resolves structure damage well, because a 30 m pixel is wider
+> than a house. The sensor rows use *simulated* sensors — the same Tanager pixels resampled to
+> each instrument's band positions and widths; real Sentinel-2 would also differ in pixel size,
+> noise, and acquisition date. R² vs. native measures how much of the 426-band product
+> survives losing bands, not whether either map is correct. A single char-fraction R² is not a
+> stable property of a sensor (it moves from −3.9 to 0.99 depending on the endmember library
+> and band selection), which is why the char rows report perimeter AUC instead.
 
 Full derivations in [`notebooks/02-burn-severity.ipynb`](notebooks/02-burn-severity.ipynb),
-[`notebooks/03-fuel-moisture.ipynb`](notebooks/03-fuel-moisture.ipynb), and
-[`notebooks/05-sensor-comparison.ipynb`](notebooks/05-sensor-comparison.ipynb).
+[`notebooks/03-fuel-moisture.ipynb`](notebooks/03-fuel-moisture.ipynb),
+[`notebooks/05-sensor-comparison.ipynb`](notebooks/05-sensor-comparison.ipynb), and the
+validation reports in [`outputs/`](outputs/) (`palisades_char_validation.md`,
+`sensor_comparison_usgs.md`, `published_numbers_check.md`).
 
-| Burn Severity | Temporal Recovery |
+| Burn Severity | Char Fraction vs Official Perimeter |
 | --- | --- |
-| ![Burn severity map](figures/severity_map.png) | ![Temporal recovery trajectory](figures/temporal_trajectory.png) |
-| MESMA-derived BARC severity classification over the Palisades burn scar (RF classifier trained on BAER SBS ground truth) | NBR/NDVI/LFMC recovery trajectory across 4 Tanager scenes spanning 2 fire complexes (Palisades and Hughes), Dec 2024 – Apr 2025 |
+| ![dNBR burn severity map of the western Palisades Fire footprint with destroyed structures marked](figures/social/hero_severity.png) | ![MESMA char fraction over the Palisades Fire footprint with the official perimeter outlined](figures/social/palisades_char.png) |
+| dNBR burn severity over the western Palisades Fire footprint, with the 984 structures CAL FIRE recorded as destroyed marked in white | Per-pixel char fraction from unmixing against the USGS library, with the official perimeter outlined; median 0.389 inside the perimeter vs 0.000 outside every known perimeter |
 
-| Spectral Water Indices | Recovery by Severity Class |
+| Spectral Water Indices | Hughes Recovery |
 | --- | --- |
-| ![Water-absorption index map](figures/water_indices.png) | ![NBR/NDVI recovery stratified by BARC severity class](figures/severity_stratified.png) |
-| SAI970/SAI1200 and continuum-removal water-absorption depth maps from resolved hyperspectral features | NBR/NDVI trajectories split by BARC severity class, Palisades footprint |
+| ![Relative canopy water content from the 970 nm absorption depth, 7 April 2025](figures/social/water_content.png) | ![Two-frame animation of the Hughes Fire, 23 January and 7 April 2025](figures/social/hughes_recovery.gif) |
+| Relative canopy water content from the 970 nm water-absorption depth; values are relative and not calibrated against field fuel-moisture measurements | Hughes Fire, 23 Jan → 7 Apr 2025: mean NBR inside the perimeter rises from −0.330 to −0.012 while unburned land outside rises from 0.042 to 0.233 with the season, so most of the inside rise is seasonal, not regrowth |
 
-| Sensor Information Loss | Spectral Degradation |
+| Sensor Comparison | Franklin Fire Char Fraction |
 | --- | --- |
-| ![R² vs. native Tanager-1 retrieval as a function of simulated sensor spectral resolution](figures/sensor_comparison.png) | ![Spectral degradation of a vegetated pixel across Tanager-1, EMIT, PRISMA, and Sentinel-2 band configurations](figures/spectral_response.png) |
-| Narrow absorption-feature products (e.g., MESMA char. fraction) degrade fastest as spectral resolution coarsens; broadband ratios (NBR/NDVI) are comparatively robust | Simulated band responses show Sentinel-2 has no coverage of the 1200 nm water-absorption window that EMIT/PRISMA/Tanager-1 resolve |
+| ![Perimeter AUC and absorption-depth R² for four simulated sensors](figures/social/sensor_comparison.png) | ![Char fraction over the Franklin Fire scar, 15 December 2024](figures/social/char_fraction.png) |
+| Simulated sensors: the char map separates the official perimeter equally well from 10 bands (AUC 0.807) or 426 (0.795), but only the hyperspectral band sets reproduce the four narrow absorption depths (R² 0.95–0.99 EMIT, 0.86–0.96 PRISMA, negative for Sentinel-2) | Char fraction over the Franklin Fire scar in Malibu Canyon from the 15 December 2024 scene; this map's endmembers were averaged from the image's own low-NBR pixels, unlike the USGS-library Palisades map |
 
-See [`notebooks/05-sensor-comparison.ipynb`](notebooks/05-sensor-comparison.ipynb) for the full
-quantified improvement ratios of Tanager's 426 bands vs. coarser multispectral/hyperspectral
-sensors, and [`docs/technical-memo.md`](docs/technical-memo.md) for the full write-up.
+See [`figures/social/ALT_TEXT.md`](figures/social/ALT_TEXT.md) for full descriptions of each
+figure, [`notebooks/05-sensor-comparison.ipynb`](notebooks/05-sensor-comparison.ipynb) for the
+sensor comparison, and [`docs/technical-memo.md`](docs/technical-memo.md) for the full write-up.
 
 ---
 
@@ -111,7 +128,7 @@ tanager.plot_map(nbr, product_name="nbr")
 This loads a post-fire ortho-rectified surface reflectance scene (downloaded via the Data
 section above), computes the Normalized Burn Ratio, and renders a georeferenced map. See [`docs/api-reference.md`](docs/api-reference.md)
 for the full public API, or the notebooks below for end-to-end workflows (severity mapping,
-LFMC estimation, temporal trajectories, sensor comparison).
+water-content indices, temporal comparisons, sensor comparison).
 
 ---
 
@@ -120,10 +137,10 @@ LFMC estimation, temporal trajectories, sensor comparison).
 | Notebook | Description |
 | --- | --- |
 | [`01-data-discovery.ipynb`](notebooks/01-data-discovery.ipynb) | STAC catalog traversal and scene inventory — discovering and cataloging the LA wildfire time series |
-| [`02-burn-severity.ipynb`](notebooks/02-burn-severity.ipynb) | MESMA spectral unmixing and BARC burn severity classification, trained against real BAER Soil Burn Severity ground truth (Hughes fire), with RF classifier and NBR-threshold baseline comparison |
-| [`03-fuel-moisture.ipynb`](notebooks/03-fuel-moisture.ipynb) | Spectral water-content mapping via SAI, NDWI, and continuum-removal absorption depths, with Globe-LFMC data-availability assessment |
-| [`04-temporal-recovery.ipynb`](notebooks/04-temporal-recovery.ipynb) | Multi-temporal vegetation recovery trajectories across 4 downloaded Tanager scenes forming 2 disjoint fire-complex pairs (Palisades and Hughes), Dec 2024 – Apr 2025 |
-| [`05-sensor-comparison.ipynb`](notebooks/05-sensor-comparison.ipynb) | Tanager-1 vs EMIT / PRISMA / Sentinel-2 spectral degradation and information-loss analysis |
+| [`02-burn-severity.ipynb`](notebooks/02-burn-severity.ipynb) | MESMA spectral unmixing into char / vegetation / soil fractions and dNBR severity classes; includes a provisional Random Forest comparison against a Hughes-fire BAER Soil Burn Severity raster of unverified provenance (see the memo's limitations), not a validated severity classifier |
+| [`03-fuel-moisture.ipynb`](notebooks/03-fuel-moisture.ipynb) | Relative water-content mapping via SAI, NDWI, and continuum-removal absorption depths, with a Globe-LFMC data-availability assessment showing why no calibrated LFMC map is produced |
+| [`04-temporal-recovery.ipynb`](notebooks/04-temporal-recovery.ipynb) | Two-date vegetation comparisons across 4 downloaded Tanager scenes forming 2 disjoint footprint pairs about 50 km apart (Palisades: Dec 2024 → Jan 2025; Hughes: Jan → Apr 2025); there is no single landscape observed across all four dates |
+| [`05-sensor-comparison.ipynb`](notebooks/05-sensor-comparison.ipynb) | Tanager-1 vs simulated EMIT / PRISMA / Sentinel-2 band sets: spectral degradation and information-loss analysis |
 
 Notebooks ship with pre-computed outputs. To reproduce from scratch:
 
@@ -135,7 +152,7 @@ make figures      # export publication figures to figures/
 
 ### Cross-sensor validation data (AVIRIS-3)
 
-Burn-severity output is validated against NASA JPL **AVIRIS-3** L2A reflectance
+MESMA fraction output is cross-compared against NASA JPL **AVIRIS-3** L2A reflectance
 ([ORNL DAAC, DOI 10.3334/ORNLDAAC/2357](https://doi.org/10.3334/ORNLDAAC/2357)). The raw cubes
 are ~24 GB and are **not** stored in this repo. Fetch them with a free
 [NASA Earthdata](https://urs.earthdata.nasa.gov/) login:
