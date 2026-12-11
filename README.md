@@ -184,7 +184,7 @@ Full public API — function signatures, parameters, and usage examples for all 
 
 Built for the [Planet Tanager Open Data
 Competition](https://www.planet.com/pulse/announcing-the-tanager-open-data-competition/)
-(deadline **August 31, 2026**), submitted under the **Code & Scripts** track.
+(deadline **August 31, 2026**). It was not entered.
 
 ---
 
