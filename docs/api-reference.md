@@ -9,7 +9,7 @@ matplotlib) live behind these functions.
 
 **Scope.** This document covers all 63 public exports, organized by module
 in the same order as `_LAZY_EXPORTS`. Every function has its signature and
-parameter summary; the 12 functions judges are most likely to call directly
+parameter summary; the 12 functions a reader is most likely to call directly
 (`run_mesma`, `predict_severity`, `compute_lfmc_indices`, `predict_lfmc`,
 `compute_trajectories`, `compare_sensors`, `plot_before_after`,
 `plot_severity_summary`, `plot_temporal_trajectory`, `save_figure`,
@@ -1091,5 +1091,5 @@ adding, renaming, or removing a public symbol:
 
 1. Update `_LAZY_EXPORTS` in `__init__.py`.
 2. Add/update the corresponding section here (signature, parameter table,
-   and an example if the function is judge-facing).
+   and an example if the function is one of the 12 above).
 3. Update the module export count in the header summary if it changed.
