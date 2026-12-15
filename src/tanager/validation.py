@@ -1843,8 +1843,8 @@ def compare_sensors(
           ``r2_improvement``, ``rmse_reduction_pct``, ``mae_reduction_pct``,
           ``bias_change``; classified: ``accuracy_gain``, ``kappa_gain``,
           ``f1_macro_gain``).
-        * ``comparison_table`` — a pandas DataFrame suitable for inclusion in
-          a competition submission appendix (one row per metric).
+        * ``comparison_table`` — a pandas DataFrame suitable for a report table
+          (one row per metric).
         * ``sensor_name`` — echoed for traceability.
 
     Raises:
@@ -1899,7 +1899,7 @@ def _build_comparison_table(
     sensor_name: str,
     metric_type: str,
 ) -> Any:
-    """Build a per-metric comparison DataFrame for competition submissions."""
+    """Build a per-metric comparison DataFrame for a report table."""
     import pandas as pd
 
     if metric_type == "continuous":
