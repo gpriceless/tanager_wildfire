@@ -3,11 +3,13 @@
 **Reviewed:** 2026-04-27
 **Document:** Planet-TermsConditions-TanagerCompetition.pdf
 
+**Status:** FireSpec was built for the competition but not entered. This review was written in April 2026, before the deadline, and the plan below describes an entry that was never made.
+
 ---
 
 ## Summary
 
-Our FireSpec submission (burn severity + LFMC) is **fully compliant** with the competition T&C. No structural changes to our approach are needed. Several tie-breaker opportunities are available that align with work we already planned.
+The planned FireSpec entry (burn severity + LFMC) would have been **fully compliant** with the competition T&C. No structural changes to the approach were needed. Several tie-breaker opportunities are available that align with work we already planned.
 
 ---
 
@@ -20,7 +22,7 @@ Our FireSpec submission (burn severity + LFMC) is **fully compliant** with the c
 | **Submission portal** | surveymonkey.com/r/tanager-competition | Noted |
 | **Max winners** | 3 | — |
 | **Prize** | Seat on Planet's Open Committee; direct selection of 30 Tanager images for Open STAC catalog | Non-monetary; prestige + data influence |
-| **Submissions per participant** | 1 (team members may also submit individually) | Plan: 1 team submission |
+| **Submissions per participant** | 1 (team members may also submit individually) | Planned: 1 team entry (not made) |
 | **Language** | English only | Compliant |
 | **Contact** | hyperspectral@planet.com | Noted |
 
@@ -107,7 +109,7 @@ Our FireSpec submission (burn severity + LFMC) is **fully compliant** with the c
 ## IP & Licensing — What to Know
 
 ### What we keep
-- **Full IP ownership** of our submission. Planet does not claim ownership beyond the license below.
+- **Full IP ownership** of an entry. Planet does not claim ownership beyond the license below.
 
 ### What Planet gets
 - **Irrevocable, royalty-free, perpetual license** to:
@@ -120,13 +122,13 @@ Our FireSpec submission (burn severity + LFMC) is **fully compliant** with the c
 - We can publish our research independently (papers, preprints)
 - We can open-source our code
 - We can use the work in other contexts
-- Planet can showcase our submission without paying us
-- **Patent risk:** Public disclosure of the submission may preclude patent rights — not relevant for our research-focused submission
+- Planet could showcase an entry without paying us
+- **Patent risk:** Public disclosure of the submission may preclude patent rights — not relevant for a research-focused entry
 
 ### Tanager Data
 - Planet retains all title and rights to Tanager Open STAC data
 - We use it under the applicable Creative Commons license (CC BY 4.0)
-- Must comply with CC license terms in our submission
+- An entry must comply with CC license terms
 
 ---
 
